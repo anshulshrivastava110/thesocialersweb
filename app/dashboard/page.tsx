@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress"
 import Footer from "@/components/footer"
 import { useAuth } from "@/contexts/auth-context"
 import { buildMarketingPlan, currentWeekKey } from "@/lib/marketing-plan"
+import { AUTH_ENABLED } from "@/lib/features"
 
 const TYPE_STYLES: Record<string, string> = {
   Strategy: "bg-blue-50 text-blue-700",
@@ -70,6 +71,23 @@ export default function DashboardPage() {
       </main>
     </div>
   )
+
+  if (!AUTH_ENABLED) {
+    return centered(
+      <>
+        <h1 className="text-2xl font-bold text-gray-900 mb-3">Dashboard coming soon</h1>
+        <p className="text-gray-600 mb-6">
+          Personalised weekly marketing plans are launching soon. Get in touch to be one of the first to try it.
+        </p>
+        <Link
+          href="/contact"
+          className="inline-block rounded-full bg-gradient-to-r from-blue-600 to-green-600 px-6 py-3 font-semibold text-white"
+        >
+          Contact us
+        </Link>
+      </>,
+    )
+  }
 
   if (isLoading) {
     return centered(<Loader2 className="mx-auto h-8 w-8 animate-spin text-blue-600" />)

@@ -6,6 +6,7 @@ import { ShoppingCart, X, Plus, Minus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/contexts/cart-context"
 import { useAuth } from "@/contexts/auth-context"
+import { AUTH_ENABLED } from "@/lib/features"
 
 interface FloatingCartProps {
   isOpen?: boolean
@@ -23,6 +24,10 @@ export default function FloatingCart({ isOpen: controlledOpen, onOpenChange }: F
   const { user } = useAuth()
 
   const handleCheckout = () => {
+    if (!AUTH_ENABLED) {
+      alert("Online checkout is coming soon. Please contact us to place your order.")
+      return
+    }
     if (!user) {
       alert("Please login to proceed with checkout")
       return
@@ -153,7 +158,7 @@ export default function FloatingCart({ isOpen: controlledOpen, onOpenChange }: F
                     >
                       Proceed to Checkout
                     </Button>
-                    <p className="text-xs text-gray-500 text-center mt-2">{!user && "Login required for checkout"}</p>
+                    <p className="text-xs text-gray-500 text-center mt-2">{AUTH_ENABLED && !user && "Login required for checkout"}</p>
                   </div>
                 )}
               </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/auth-context"
+import { AUTH_ENABLED } from "@/lib/features"
 import Navbar from "@/components/navbar"
 import HeroSection from "@/components/hero-section"
 import AboutSection from "@/components/about-section"
@@ -35,7 +36,7 @@ export default function HomePage() {
 
   // Links from other pages: /?login=1 opens login, /?profile=1 opens business details.
   useEffect(() => {
-    if (isLoading) return
+    if (!AUTH_ENABLED || isLoading) return
     const params = new URLSearchParams(window.location.search)
     if (params.has("profile")) {
       if (user) openBusinessDetails()
@@ -57,7 +58,8 @@ export default function HomePage() {
           />
 
           <main className="pt-16">
-            <HeroSection onGetStarted={() => openLogin("signup")} onWatchDemo={() => setIsDemoOpen(true)} />
+            <HeroSection
+              onGetStarted={() => (AUTH_ENABLED ? openLogin("signup") : (window.location.href = "/contact"))} onWatchDemo={() => setIsDemoOpen(true)} />
             <AboutSection />
             <ShopSection />
             <LearnSection />
@@ -73,10 +75,14 @@ export default function HomePage() {
           <FloatingCart isOpen={isCartOpen} onOpenChange={setIsCartOpen} />
           <AIChatbot />
           <DemoModal isOpen={isDemoOpen} onClose={() => setIsDemoOpen(false)} />
-          <LoginModal
-            isOpen={isLoginOpen}
-            initialStep={loginStep}
-            initialTab={loginTab} onClose={() => setIsLoginOpen(false)} />
+          {AUTH_ENABLED && (
+            <LoginModal
+              isOpen={isLoginOpen}
+              initialStep={loginStep}
+              initialTab={loginTab}
+              onClose={() => setIsLoginOpen(false)}
+            />
+          )}
         </div>
   )
 }

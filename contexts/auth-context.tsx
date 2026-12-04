@@ -1,5 +1,6 @@
 "use client"
 
+import { AUTH_ENABLED } from "@/lib/features"
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 
 export interface BusinessProfile {
@@ -49,10 +50,11 @@ async function sendJson(url: string, body?: unknown, method = "POST") {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(AUTH_ENABLED)
 
   // Restore the session (stored in an httpOnly cookie) when the page loads.
   useEffect(() => {
+    if (!AUTH_ENABLED) return
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : { user: null }))
       .then((data) => setUser(data.user ?? null))

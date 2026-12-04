@@ -7,6 +7,7 @@ import { Menu, X, ShoppingCart, User, LogOut, LayoutDashboard } from "lucide-rea
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/contexts/cart-context"
 import { useAuth } from "@/contexts/auth-context"
+import { AUTH_ENABLED } from "@/lib/features"
 
 interface NavbarProps {
   onLoginClick: () => void
@@ -78,7 +79,7 @@ export default function Navbar({ onLoginClick, onCartClick, onBusinessClick }: N
               )}
             </motion.button>
 
-            {isLoading ? (
+            {!AUTH_ENABLED ? null : isLoading ? (
               <div className="w-20 h-9" aria-hidden="true" />
             ) : user ? (
               <div className="flex items-center space-x-2">
