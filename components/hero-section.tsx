@@ -8,9 +8,10 @@ import ParallaxLogo from "./ParallaxLogo"
 
 interface HeroSectionProps {
   onGetStarted: () => void
+  onWatchDemo?: () => void
 }
 
-export default function HeroSection({ onGetStarted }: HeroSectionProps) {
+export default function HeroSection({ onGetStarted, onWatchDemo }: HeroSectionProps) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -116,6 +117,7 @@ export default function HeroSection({ onGetStarted }: HeroSectionProps) {
           </Button>
 
           <Button
+            onClick={onWatchDemo}
             variant="outline"
             size="lg"
             className="border-2 border-gray-300 hover:border-blue-500 px-8 py-4 text-lg font-semibold rounded-full transition-all duration-300 bg-transparent"

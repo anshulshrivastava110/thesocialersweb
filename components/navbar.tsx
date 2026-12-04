@@ -1,20 +1,24 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { motion } from "framer-motion"
-import { Menu, X, ShoppingCart, User } from "lucide-react"
+import { Menu, X, ShoppingCart, User, LogOut, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/contexts/cart-context"
 import { useAuth } from "@/contexts/auth-context"
+import { AUTH_ENABLED } from "@/lib/features"
 
 interface NavbarProps {
   onLoginClick: () => void
+  onCartClick?: () => void
+  onBusinessClick?: () => void
 }
 
-export default function Navbar({ onLoginClick }: NavbarProps) {
+export default function Navbar({ onLoginClick, onCartClick, onBusinessClick }: NavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { cartItems } = useCart()
-  const { user } = useAuth()
+  const { user, isLoading, logout } = useAuth()
 
   const navItems = [
     { name: "About", href: "#about" },
@@ -63,6 +67,8 @@ export default function Navbar({ onLoginClick }: NavbarProps) {
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
+              onClick={onCartClick}
+              aria-label="Open cart"
               className="relative p-2 text-gray-700 hover:text-blue-600 transition-colors"
             >
               <ShoppingCart className="h-6 w-6" />
@@ -73,12 +79,41 @@ export default function Navbar({ onLoginClick }: NavbarProps) {
               )}
             </motion.button>
 
-            {user ? (
+            {!AUTH_ENABLED ? null : isLoading ? (
+              <div className="w-20 h-9" aria-hidden="true" />
+            ) : user ? (
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-medium">{user.name.charAt(0)}</span>
                 </div>
-                <span className="hidden sm:block text-sm text-gray-700">{user.name}</span>
+                <button
+                  onClick={onBusinessClick}
+                  title="Business details"
+                  className="hidden sm:block text-left text-sm text-gray-700 hover:text-blue-600"
+                >
+                  <span className="block">{user.name}</span>
+                  {user.business ? (
+                    <span className="block text-xs text-gray-500">{user.business.businessName}</span>
+                  ) : (
+                    <span className="block text-xs font-medium text-orange-600">Complete your profile</span>
+                  )}
+                </button>
+                <Link
+                  href="/dashboard"
+                  aria-label="Dashboard"
+                  title="Your marketing plan"
+                  className="p-2 text-gray-500 hover:text-blue-600 transition-colors"
+                >
+                  <LayoutDashboard className="h-5 w-5" />
+                </Link>
+                <button
+                  onClick={logout}
+                  aria-label="Log out"
+                  title="Log out"
+                  className="p-2 text-gray-500 hover:text-red-600 transition-colors"
+                >
+                  <LogOut className="h-5 w-5" />
+                </button>
               </div>
             ) : (
               <Button
