@@ -1,0 +1,14 @@
+"use client"
+
+import type { ReactNode } from "react"
+import { AuthProvider } from "@/contexts/auth-context"
+import { CartProvider } from "@/contexts/cart-context"
+
+// App-wide client state, shared by every page.
+export default function Providers({ children }: { children: ReactNode }) {
+  return (
+    <AuthProvider>
+      <CartProvider>{children}</CartProvider>
+    </AuthProvider>
+  )
+}

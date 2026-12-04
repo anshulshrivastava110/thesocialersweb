@@ -7,8 +7,18 @@ import { Button } from "@/components/ui/button"
 import { useCart } from "@/contexts/cart-context"
 import { useAuth } from "@/contexts/auth-context"
 
-export default function FloatingCart() {
-  const [isOpen, setIsOpen] = useState(false)
+interface FloatingCartProps {
+  isOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export default function FloatingCart({ isOpen: controlledOpen, onOpenChange }: FloatingCartProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isOpen = controlledOpen ?? internalOpen
+  const setIsOpen = (open: boolean) => {
+    if (controlledOpen === undefined) setInternalOpen(open)
+    onOpenChange?.(open)
+  }
   const { cartItems, removeFromCart, updateQuantity, getTotalPrice } = useCart()
   const { user } = useAuth()
 
